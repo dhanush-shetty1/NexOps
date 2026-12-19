@@ -1,0 +1,652 @@
+{
+  "meta": {
+    "name": "NexOps Design System",
+    "version": "1.0.0",
+    "product": "NexOps - Deployment & Incident Tracker for DevOps teams",
+    "theme": "dark-only",
+    "mood": ["techy", "calm", "high-contrast data", "premium", "ops-console"],
+    "inspiration": {
+      "primary": "Dark server dashboard (NetOps): near-black violet canvas, lavender accent, teal/amber/red data colors, thin borders, ring gauges, line + bar charts",
+      "secondary": "Light analytics dashboard: stat cards with tinted icon tiles, greeting header, chart cards with title + info icon + select dropdown, dark chart tooltip, semi-donut chart",
+      "tertiary": "File-manager dashboard: soft rounded cards, gradient icon tiles, recent-items list rows (icon, title, date, size), thin progress bars, right-side summary panel, upsell/CTA panel"
+    },
+    "principles": [
+      "Dark-only. Never render white or light surfaces.",
+      "Depth comes from surface lightness steps and 1px borders, not heavy shadows.",
+      "One accent (lavender/violet). Data colors are reserved for status and charts.",
+      "Numbers and identifiers (versions, IDs, durations) use the monospace font.",
+      "Every status uses color + label (+ icon) so meaning never relies on color alone.",
+      "Generous spacing, 12-20px radii, subtle glow only on interactive or critical elements."
+    ],
+    "usage": "Single source of truth for styling. Generate CSS variables from tokens (scripts/generate-tokens.js -> client/src/styles/tokens.css) and map them in tailwind.config.js. Do not hardcode colors, radii, spacing or font sizes in components."
+  },
+
+  "tokens": {
+    "color": {
+      "background": {
+        "canvas": "#07060D",
+        "canvasAlt": "#0A0912",
+        "sidebar": "#0B0A14",
+        "topbar": "rgba(10, 9, 18, 0.72)",
+        "overlay": "rgba(4, 3, 9, 0.72)"
+      },
+      "surface": {
+        "base": "#0E0D18",
+        "raised": "#12111E",
+        "elevated": "#171627",
+        "hover": "#1B1A2E",
+        "active": "#201F37",
+        "inset": "#09080F"
+      },
+      "border": {
+        "subtle": "rgba(255, 255, 255, 0.05)",
+        "default": "rgba(255, 255, 255, 0.08)",
+        "strong": "rgba(255, 255, 255, 0.14)",
+        "accent": "rgba(169, 156, 255, 0.45)",
+        "focus": "#A99CFF"
+      },
+      "text": {
+        "primary": "#F5F4FB",
+        "secondary": "#A8A5C2",
+        "muted": "#6E6B8A",
+        "disabled": "#4A4863",
+        "inverse": "#0B0A14",
+        "accent": "#BDB3FF",
+        "link": "#A99CFF"
+      },
+      "brand": {
+        "50": "#F3F1FF",
+        "100": "#E4E0FF",
+        "200": "#CFC8FF",
+        "300": "#BDB3FF",
+        "400": "#A99CFF",
+        "500": "#8B7CF6",
+        "600": "#7260E8",
+        "700": "#5B49C9",
+        "800": "#44379A",
+        "900": "#2E2568",
+        "default": "#A99CFF",
+        "strong": "#8B7CF6",
+        "soft": "rgba(169, 156, 255, 0.14)",
+        "softer": "rgba(169, 156, 255, 0.08)"
+      },
+      "data": {
+        "teal": "#2DD4BF",
+        "blue": "#4F8CFF",
+        "violet": "#A99CFF",
+        "amber": "#FBBF24",
+        "orange": "#FB923C",
+        "red": "#F43F5E",
+        "green": "#34D399",
+        "pink": "#F472B6"
+      },
+      "status": {
+        "success": { "fg": "#34D399", "bg": "rgba(52, 211, 153, 0.12)", "border": "rgba(52, 211, 153, 0.32)" },
+        "warning": { "fg": "#FBBF24", "bg": "rgba(251, 191, 36, 0.12)", "border": "rgba(251, 191, 36, 0.32)" },
+        "danger": { "fg": "#F43F5E", "bg": "rgba(244, 63, 94, 0.12)", "border": "rgba(244, 63, 94, 0.34)" },
+        "info": { "fg": "#4F8CFF", "bg": "rgba(79, 140, 255, 0.12)", "border": "rgba(79, 140, 255, 0.32)" },
+        "neutral": { "fg": "#A8A5C2", "bg": "rgba(168, 165, 194, 0.10)", "border": "rgba(168, 165, 194, 0.24)" }
+      },
+      "domain": {
+        "serviceStatus": {
+          "healthy": { "token": "success", "label": "Healthy", "icon": "CircleCheck" },
+          "degraded": { "token": "warning", "label": "Degraded", "icon": "TriangleAlert" },
+          "down": { "token": "danger", "label": "Down", "icon": "CircleX" }
+        },
+        "deploymentStatus": {
+          "success": { "token": "success", "label": "Success", "icon": "CircleCheck" },
+          "failed": { "token": "danger", "label": "Failed", "icon": "CircleX" },
+          "rolled_back": { "token": "warning", "label": "Rolled back", "icon": "Undo2" }
+        },
+        "incidentStatus": {
+          "open": { "token": "danger", "label": "Open", "icon": "CircleAlert" },
+          "investigating": { "token": "warning", "label": "Investigating", "icon": "Search" },
+          "resolved": { "token": "success", "label": "Resolved", "icon": "CircleCheck" }
+        },
+        "severity": {
+          "low": { "fg": "#4F8CFF", "bg": "rgba(79, 140, 255, 0.12)", "border": "rgba(79, 140, 255, 0.32)", "label": "Low" },
+          "medium": { "fg": "#FBBF24", "bg": "rgba(251, 191, 36, 0.12)", "border": "rgba(251, 191, 36, 0.32)", "label": "Medium" },
+          "high": { "fg": "#FB923C", "bg": "rgba(251, 146, 60, 0.12)", "border": "rgba(251, 146, 60, 0.34)", "label": "High" },
+          "critical": { "fg": "#F43F5E", "bg": "rgba(244, 63, 94, 0.14)", "border": "rgba(244, 63, 94, 0.45)", "label": "Critical", "glow": "0 0 0 1px rgba(244,63,94,0.35), 0 0 18px rgba(244,63,94,0.25)" }
+        },
+        "environment": {
+          "dev": { "fg": "#4F8CFF", "bg": "rgba(79, 140, 255, 0.12)", "label": "Dev" },
+          "staging": { "fg": "#FBBF24", "bg": "rgba(251, 191, 36, 0.12)", "label": "Staging" },
+          "production": { "fg": "#A99CFF", "bg": "rgba(169, 156, 255, 0.14)", "label": "Production" }
+        }
+      },
+      "iconTiles": {
+        "violet": { "bg": "linear-gradient(135deg, rgba(169,156,255,0.22), rgba(139,124,246,0.08))", "fg": "#BDB3FF" },
+        "teal": { "bg": "linear-gradient(135deg, rgba(45,212,191,0.22), rgba(45,212,191,0.06))", "fg": "#2DD4BF" },
+        "blue": { "bg": "linear-gradient(135deg, rgba(79,140,255,0.22), rgba(79,140,255,0.06))", "fg": "#4F8CFF" },
+        "amber": { "bg": "linear-gradient(135deg, rgba(251,191,36,0.22), rgba(251,191,36,0.06))", "fg": "#FBBF24" },
+        "red": { "bg": "linear-gradient(135deg, rgba(244,63,94,0.22), rgba(244,63,94,0.06))", "fg": "#F43F5E" },
+        "green": { "bg": "linear-gradient(135deg, rgba(52,211,153,0.22), rgba(52,211,153,0.06))", "fg": "#34D399" }
+      }
+    },
+
+    "gradient": {
+      "brand": "linear-gradient(135deg, #A99CFF 0%, #7260E8 100%)",
+      "brandSoft": "linear-gradient(135deg, rgba(169,156,255,0.20) 0%, rgba(114,96,232,0.06) 100%)",
+      "navActive": "linear-gradient(90deg, rgba(169,156,255,0.22) 0%, rgba(169,156,255,0.04) 100%)",
+      "card": "linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0) 100%)",
+      "promoPanel": "linear-gradient(160deg, #2B2160 0%, #4A3BB0 55%, #6D5AF0 100%)",
+      "areaViolet": "linear-gradient(180deg, rgba(169,156,255,0.35) 0%, rgba(169,156,255,0) 100%)",
+      "areaTeal": "linear-gradient(180deg, rgba(45,212,191,0.32) 0%, rgba(45,212,191,0) 100%)",
+      "areaRed": "linear-gradient(180deg, rgba(244,63,94,0.30) 0%, rgba(244,63,94,0) 100%)",
+      "canvasGlow": "radial-gradient(60% 50% at 85% 0%, rgba(114,96,232,0.20) 0%, rgba(7,6,13,0) 70%), radial-gradient(40% 40% at 0% 100%, rgba(45,212,191,0.07) 0%, rgba(7,6,13,0) 70%)"
+    },
+
+    "typography": {
+      "fontFamily": {
+        "sans": "'Inter', 'SF Pro Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+        "display": "'Space Grotesk', 'Inter', system-ui, sans-serif",
+        "mono": "'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, monospace"
+      },
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap",
+      "fontWeight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 },
+      "scale": {
+        "display": { "size": "36px", "lineHeight": "44px", "weight": 700, "letterSpacing": "-0.02em", "family": "display" },
+        "h1": { "size": "28px", "lineHeight": "36px", "weight": 600, "letterSpacing": "-0.015em", "family": "display" },
+        "h2": { "size": "22px", "lineHeight": "30px", "weight": 600, "letterSpacing": "-0.01em", "family": "display" },
+        "h3": { "size": "18px", "lineHeight": "26px", "weight": 600, "letterSpacing": "-0.005em", "family": "sans" },
+        "h4": { "size": "16px", "lineHeight": "24px", "weight": 600, "letterSpacing": "0", "family": "sans" },
+        "body": { "size": "14px", "lineHeight": "22px", "weight": 400, "letterSpacing": "0", "family": "sans" },
+        "bodyStrong": { "size": "14px", "lineHeight": "22px", "weight": 500, "letterSpacing": "0", "family": "sans" },
+        "small": { "size": "13px", "lineHeight": "20px", "weight": 400, "letterSpacing": "0", "family": "sans" },
+        "caption": { "size": "12px", "lineHeight": "16px", "weight": 500, "letterSpacing": "0.01em", "family": "sans" },
+        "overline": { "size": "11px", "lineHeight": "16px", "weight": 600, "letterSpacing": "0.08em", "textTransform": "uppercase", "family": "sans" },
+        "statValue": { "size": "32px", "lineHeight": "38px", "weight": 700, "letterSpacing": "-0.02em", "family": "display", "features": "tabular-nums" },
+        "statValueLg": { "size": "40px", "lineHeight": "46px", "weight": 700, "letterSpacing": "-0.025em", "family": "display", "features": "tabular-nums" },
+        "code": { "size": "13px", "lineHeight": "20px", "weight": 500, "letterSpacing": "0", "family": "mono" }
+      },
+      "rules": [
+        "Use tabular-nums for every number in tables, stats and charts.",
+        "Use the mono family for versions, IDs, hashes, durations, timestamps and API paths.",
+        "Titles in cards are h4; page titles are h1 with a muted subtitle in body."
+      ]
+    },
+
+    "spacing": {
+      "base": 4,
+      "scale": { "0": "0px", "1": "4px", "2": "8px", "3": "12px", "4": "16px", "5": "20px", "6": "24px", "8": "32px", "10": "40px", "12": "48px", "16": "64px" },
+      "cardPadding": "20px",
+      "cardPaddingCompact": "16px",
+      "gridGap": "20px",
+      "sectionGap": "24px",
+      "pagePadding": { "desktop": "28px", "tablet": "20px", "mobile": "16px" }
+    },
+
+    "radius": {
+      "xs": "6px",
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "xl": "20px",
+      "2xl": "28px",
+      "full": "9999px"
+    },
+
+    "borderWidth": { "thin": "1px", "medium": "2px" },
+
+    "shadow": {
+      "none": "none",
+      "xs": "0 1px 2px rgba(0, 0, 0, 0.40)",
+      "sm": "0 2px 8px rgba(0, 0, 0, 0.45)",
+      "md": "0 8px 24px rgba(0, 0, 0, 0.50)",
+      "lg": "0 16px 48px rgba(0, 0, 0, 0.60)",
+      "card": "0 0 0 1px rgba(255,255,255,0.05), 0 8px 24px rgba(0,0,0,0.35)",
+      "glowBrand": "0 0 0 1px rgba(169,156,255,0.35), 0 0 24px rgba(139,124,246,0.28)",
+      "glowSuccess": "0 0 14px rgba(52,211,153,0.30)",
+      "glowDanger": "0 0 16px rgba(244,63,94,0.32)",
+      "inner": "inset 0 1px 0 rgba(255,255,255,0.04)"
+    },
+
+    "blur": { "glass": "14px", "modal": "6px" },
+
+    "zIndex": { "base": 0, "sticky": 20, "sidebar": 30, "topbar": 40, "dropdown": 50, "modal": 60, "toast": 70, "tooltip": 80 },
+
+    "motion": {
+      "duration": { "instant": "80ms", "fast": "140ms", "base": "200ms", "slow": "320ms", "chart": "700ms" },
+      "easing": {
+        "standard": "cubic-bezier(0.2, 0, 0, 1)",
+        "decelerate": "cubic-bezier(0, 0, 0, 1)",
+        "accelerate": "cubic-bezier(0.3, 0, 1, 1)",
+        "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+      },
+      "patterns": {
+        "cardHover": "translateY(-2px) + border brightens + subtle glow, 200ms standard",
+        "pageEnter": "fade + translateY(8px -> 0), 320ms decelerate, children staggered by 40ms",
+        "modalEnter": "fade + scale(0.97 -> 1), 200ms standard",
+        "toastEnter": "slide from right 16px + fade, 240ms spring",
+        "skeleton": "shimmer sweep 1.4s linear infinite",
+        "liveDot": "pulse ring 2s ease-out infinite (used for Open/critical incidents and live status)"
+      },
+      "reducedMotion": "Respect prefers-reduced-motion: disable translate/scale/shimmer/pulse, keep opacity fades only."
+    },
+
+    "breakpoints": { "sm": "640px", "md": "768px", "lg": "1024px", "xl": "1280px", "2xl": "1536px" },
+
+    "icon": {
+      "library": "lucide-react",
+      "strokeWidth": 1.75,
+      "sizes": { "xs": 14, "sm": 16, "md": 18, "lg": 20, "xl": 24 },
+      "color": "inherit; default text.secondary, active text.accent"
+    }
+  },
+
+  "effects": {
+    "canvasBackground": {
+      "base": "background.canvas",
+      "layers": [
+        "gradient.canvasGlow fixed to viewport",
+        "subtle blueprint grid: 1px lines rgba(255,255,255,0.025) every 48px, masked with radial fade toward edges",
+        "optional noise overlay at 3% opacity"
+      ]
+    },
+    "glass": "background rgba(18,17,30,0.6), backdrop-filter blur(14px), border 1px border.default",
+    "focusRing": "outline 2px solid border.focus, outline-offset 2px; never remove focus styles",
+    "selection": "background rgba(169,156,255,0.35), color text.primary",
+    "scrollbar": "width 10px; track transparent; thumb rgba(255,255,255,0.10) radius full; thumb hover rgba(255,255,255,0.18)"
+  },
+
+  "layout": {
+    "shell": {
+      "type": "sidebar + topbar + content",
+      "sidebar": { "width": "264px", "collapsedWidth": "76px", "position": "fixed", "mobile": "off-canvas drawer, opens from hamburger, overlay behind" },
+      "topbar": { "height": "72px", "sticky": true, "style": "glass", "borderBottom": "border.subtle" },
+      "content": { "maxWidth": "1480px", "padding": "pagePadding", "margin": "0 auto" },
+      "grid": { "columns": 12, "gap": "20px", "tabletColumns": 8, "mobileColumns": 4 }
+    },
+    "rightPanel": {
+      "enabledOn": ["dashboard"],
+      "width": "320px",
+      "visibleFrom": "1280px",
+      "contents": ["Platform health summary ring", "Recent deployments list", "Promo/CTA card"]
+    },
+    "pageHeader": {
+      "pattern": "optional back button, title (h1), status badge or subtitle, right-aligned action buttons",
+      "spacing": "bottom margin 24px"
+    }
+  },
+
+  "components": {
+    "sidebar": {
+      "background": "background.sidebar",
+      "borderRight": "1px solid border.subtle",
+      "padding": "16px 12px",
+      "logo": {
+        "layout": "round-square brand-gradient icon tile (36px, radius 12px) + wordmark 'NexOps' in display font 20px semibold",
+        "icon": "Hexagon or Orbit (lucide)",
+        "extra": "small version/environment switcher chevron on the right (like NetOps)"
+      },
+      "sectionLabel": "overline style, text.muted, margin 20px 12px 8px",
+      "navItem": {
+        "height": "42px",
+        "padding": "0 12px",
+        "radius": "12px",
+        "gap": "12px",
+        "textColor": "text.secondary",
+        "hover": { "background": "surface.hover", "text": "text.primary" },
+        "active": {
+          "background": "gradient.navActive",
+          "text": "text.primary",
+          "icon": "text.accent",
+          "indicator": "3px wide x 20px tall rounded bar in brand.default on the right edge with glow",
+          "border": "1px solid border.accent (very subtle)"
+        },
+        "badge": "right-aligned count pill (danger) for open incidents"
+      },
+      "items": [
+        { "label": "Dashboard", "icon": "LayoutDashboard", "path": "/" },
+        { "label": "Services", "icon": "Server", "path": "/services" },
+        { "label": "Deployments", "icon": "Rocket", "path": "/deployments" },
+        { "label": "Incidents", "icon": "Siren", "path": "/incidents" }
+      ],
+      "footer": {
+        "items": [{ "label": "Settings", "icon": "Settings" }, { "label": "Docs", "icon": "BookOpen" }],
+        "userCard": "surface.raised, radius 14px, padding 10px, avatar 36px + name + email (mono 12px muted) + chevron"
+      }
+    },
+
+    "topbar": {
+      "left": "greeting block: 'Hi, Dhanush' (h3) + 'Let's keep your systems healthy' (small, text.secondary) on dashboard; page breadcrumb elsewhere",
+      "right": ["search (command-palette style with ⌘K hint)", "environment filter select", "notifications bell with danger count badge", "avatar"],
+      "search": { "width": "320px", "height": "40px", "background": "surface.base", "border": "border.default", "radius": "12px", "placeholder": "Search services, deployments, incidents...", "kbd": "mono 11px chip with border" }
+    },
+
+    "card": {
+      "background": "surface.base",
+      "backgroundImage": "gradient.card",
+      "border": "1px solid border.default",
+      "radius": "lg",
+      "padding": "20px",
+      "shadow": "inner",
+      "hover": { "border": "border.strong", "transform": "translateY(-2px)", "shadow": "card", "applies": "only to clickable cards" },
+      "header": {
+        "layout": "title (h4) left; right side: info icon button, ellipsis menu, optional drag-handle dots icon",
+        "divider": "1px border.subtle below header with 16px margin",
+        "subControls": "small select/date-range control below title in text.accent (like 'Select: Monthly')"
+      }
+    },
+
+    "statCard": {
+      "extends": "card",
+      "layout": "value (statValue) + label (body, text.secondary) + caption (caption, text.muted) on the left; 44px tinted icon tile on the right",
+      "padding": "20px",
+      "trend": "optional pill under value: arrow + percent, success or danger colors",
+      "variants": [
+        { "key": "totalServices", "label": "Total services", "caption": "Across all environments", "tile": "violet", "icon": "Server" },
+        { "key": "deploymentsWeek", "label": "Deployments", "caption": "Last 7 days", "tile": "blue", "icon": "Rocket" },
+        { "key": "successRate", "label": "Success rate", "caption": "Last 30 days", "tile": "green", "icon": "ShieldCheck" },
+        { "key": "openIncidents", "label": "Open incidents", "caption": "Needs attention", "tile": "red", "icon": "Siren", "liveDot": true }
+      ]
+    },
+
+    "serviceCard": {
+      "extends": "card",
+      "inspiration": "File-manager folder cards: icon tile top-left, menu dots top-right, name + meta at the bottom",
+      "layout": "icon tile (44px, gradient by environment) top-left; ellipsis menu top-right; name (h4); owner/team (small muted); footer row: status badge left, environment chip right",
+      "meta": "last deployed time in mono 12px muted",
+      "statusStrip": "2px top inner border in status color at 60% opacity"
+    },
+
+    "listRow": {
+      "inspiration": "Recent file rows: icon tile, title, subtitle, right-aligned value",
+      "height": "64px",
+      "layout": "icon tile 40px | title (bodyStrong) + subtitle (caption, muted) | right value (mono) + status badge",
+      "background": "transparent, hover surface.hover, radius 12px, padding 10px 12px",
+      "divider": "none (use spacing), optional border.subtle",
+      "usedFor": ["Recent deployments", "Recent incidents", "Degraded services"]
+    },
+
+    "badge": {
+      "height": "24px",
+      "padding": "0 10px",
+      "radius": "full",
+      "font": "caption",
+      "gap": "6px",
+      "style": "bg from status bg, text from status fg, border from status border, optional leading dot (6px) or icon (12px)",
+      "variants": ["status", "severity", "environment", "neutral"],
+      "liveDot": "animated pulse for Open and Critical"
+    },
+
+    "button": {
+      "height": { "sm": "32px", "md": "40px", "lg": "48px" },
+      "radius": "12px",
+      "padding": { "sm": "0 12px", "md": "0 16px", "lg": "0 20px" },
+      "font": "bodyStrong",
+      "transition": "background, border, box-shadow, transform 140ms standard",
+      "active": "scale(0.98)",
+      "variants": {
+        "primary": { "background": "gradient.brand", "text": "text.inverse", "hover": "brightness(1.08) + shadow.glowBrand", "disabled": "opacity 0.45" },
+        "secondary": { "background": "surface.elevated", "text": "text.primary", "border": "border.default", "hover": "surface.hover + border.strong" },
+        "ghost": { "background": "transparent", "text": "text.secondary", "hover": "surface.hover + text.primary" },
+        "outlineAccent": { "background": "brand.softer", "text": "text.accent", "border": "border.accent", "hover": "brand.soft" },
+        "danger": { "background": "status.danger.bg", "text": "status.danger.fg", "border": "status.danger.border", "hover": "shadow.glowDanger" },
+        "icon": { "size": "40px", "radius": "12px", "background": "surface.base", "border": "border.default" }
+      },
+      "loading": "spinner replaces leading icon, label stays, pointer-events none"
+    },
+
+    "input": {
+      "height": "42px",
+      "background": "surface.inset",
+      "border": "1px solid border.default",
+      "radius": "12px",
+      "padding": "0 14px",
+      "text": "text.primary",
+      "placeholder": "text.muted",
+      "hover": "border.strong",
+      "focus": "border.focus + 0 0 0 3px rgba(169,156,255,0.20)",
+      "error": "border status.danger.fg + 0 0 0 3px rgba(244,63,94,0.18); helper text in danger color with icon",
+      "disabled": "opacity 0.5, cursor not-allowed",
+      "label": "caption, text.secondary, margin-bottom 6px; required marker in brand.default",
+      "helper": "caption, text.muted, margin-top 6px",
+      "textarea": { "minHeight": "104px", "padding": "12px 14px", "resize": "vertical" },
+      "select": "same as input with chevron icon; dropdown uses glass surface, radius 12px, shadow.lg, option height 38px",
+      "mono": "use mono font for version, repo URL and ID fields"
+    },
+
+    "table": {
+      "container": "card with padding 0, overflow hidden, horizontal scroll on small screens",
+      "header": { "background": "surface.raised", "text": "overline style, text.muted", "height": "44px", "borderBottom": "border.default" },
+      "row": { "height": "60px", "borderBottom": "border.subtle", "hover": "surface.hover", "selected": "brand.softer + left 2px accent bar" },
+      "cell": { "padding": "0 16px", "text": "body", "numeric": "mono, tabular-nums, right-aligned" },
+      "actions": "icon buttons (ghost) appear on row hover; always visible on touch",
+      "pagination": "footer 56px: 'Showing 1-10 of 42' (small muted) + page buttons (ghost, active = outlineAccent)",
+      "sortIndicator": "chevron icon next to header text, text.accent when active"
+    },
+
+    "tabs": {
+      "style": "segmented pill group on surface.inset, radius 12px, padding 4px",
+      "item": "height 34px, padding 0 14px, text.secondary",
+      "active": "surface.elevated, text.primary, border.default, shadow.xs"
+    },
+
+    "filterBar": {
+      "layout": "search input + selects + date range + 'Filter' ghost button with Filter icon (like file-manager) + clear-all link",
+      "background": "transparent",
+      "gap": "12px"
+    },
+
+    "modal": {
+      "overlay": "background.overlay + backdrop blur(6px)",
+      "container": { "background": "surface.raised", "border": "border.default", "radius": "20px", "shadow": "lg", "padding": "24px", "width": { "sm": "420px", "md": "560px", "lg": "720px" } },
+      "header": "h3 title + close icon button; divider optional",
+      "footer": "right-aligned buttons, secondary + primary; destructive confirm uses danger button",
+      "confirmDelete": "danger icon tile 44px on top, title, description naming the entity, Cancel + Delete buttons"
+    },
+
+    "drawer": {
+      "usedFor": "create/edit forms on mobile and optionally on desktop",
+      "width": "480px",
+      "side": "right",
+      "style": "same as modal container, radius 20px 0 0 20px"
+    },
+
+    "toast": {
+      "position": "bottom-right, 16px from edges",
+      "width": "360px",
+      "background": "surface.elevated",
+      "border": "1px solid by variant",
+      "radius": "14px",
+      "layout": "status icon tile 32px + title (bodyStrong) + message (small muted) + close",
+      "variants": ["success", "error", "warning", "info"],
+      "duration": "4000ms, errors 6000ms"
+    },
+
+    "tooltip": {
+      "inspiration": "Dark chart tooltip bubble from the analytics dashboard",
+      "background": "#05040A",
+      "border": "1px solid border.strong",
+      "radius": "10px",
+      "padding": "8px 12px",
+      "text": "caption, text.primary, value in mono bold",
+      "arrow": "6px caret",
+      "shadow": "md"
+    },
+
+    "progressBar": {
+      "inspiration": "Thin storage bars from the file-manager dashboard",
+      "height": "6px",
+      "track": "rgba(255,255,255,0.06)",
+      "radius": "full",
+      "fill": "solid data color or gradient by meaning",
+      "label": "left label (small), right value (mono)",
+      "animation": "width 700ms standard on mount"
+    },
+
+    "ringGauge": {
+      "inspiration": "NetOps resource rings (CPU, Memory, SSD, HDD)",
+      "size": "56px",
+      "strokeWidth": 5,
+      "track": "rgba(255,255,255,0.08)",
+      "progress": "data color by meaning, round linecap",
+      "centerText": "caption bold mono percent",
+      "label": "right of ring: name (small) + sublabel (caption muted)"
+    },
+
+    "semiDonut": {
+      "inspiration": "Half-donut 'Payment received by' chart and the arc gauge",
+      "usedFor": "Deployment outcomes (success / failed / rolled back) and platform health score",
+      "segments": ["data.green", "data.red", "data.amber"],
+      "gap": "3deg between segments, cornerRadius 6",
+      "center": "statValue + caption below",
+      "legend": "dots with label and percent below chart"
+    },
+
+    "timeline": {
+      "usedFor": "Incident notes",
+      "line": "2px vertical line rgba(255,255,255,0.08) at left",
+      "node": "12px circle, ring 3px of surface.base, color by event type (open red, investigating amber, resolved green, note violet)",
+      "item": "timestamp (mono caption muted) + message (body) + author (caption)",
+      "composer": "textarea + primary 'Add note' button pinned at the top of the timeline"
+    },
+
+    "statusStepper": {
+      "usedFor": "Incident status transitions (open -> investigating -> resolved)",
+      "layout": "3 connected steps, current step highlighted with glow, completed steps with check icon, future steps muted",
+      "actions": "Only the valid next-status button is shown as primary; others hidden"
+    },
+
+    "emptyState": {
+      "layout": "centered, icon tile 56px (brand soft), title h4, description small muted max-width 360px, primary CTA",
+      "illustration": "optional simple line-art SVG using brand colors"
+    },
+
+    "skeleton": { "background": "linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.09), rgba(255,255,255,0.04))", "radius": "match target component", "animation": "shimmer" },
+
+    "errorState": { "layout": "danger icon tile + title + message + 'Retry' secondary button", "inline": "danger banner with left 3px bar" },
+
+    "banner": {
+      "alert": "Inspired by 'Above 80% for 5 minutes' warning: inline icon + text in status color, caption size, aligned right of card header"
+    },
+
+    "promoPanel": {
+      "inspiration": "Upgrade your storage CTA panel",
+      "usedFor": "Right-panel card on dashboard: 'Report an incident' quick action",
+      "background": "gradient.promoPanel",
+      "radius": "20px",
+      "padding": "24px",
+      "layout": "3D-ish line icon or illustration, short title, pill button (white-on-translucent, uppercase 12px tracking)",
+      "button": "background rgba(255,255,255,0.14), border rgba(255,255,255,0.28), text white"
+    },
+
+    "avatar": { "size": { "sm": "28px", "md": "36px", "lg": "48px" }, "radius": "full", "ring": "2px solid border.default", "fallback": "initials on brand.soft" },
+
+    "kbd": { "font": "mono 11px", "padding": "2px 6px", "radius": "6px", "border": "border.default", "background": "surface.base" },
+
+    "codeChip": { "font": "mono 12px", "padding": "2px 8px", "radius": "8px", "background": "surface.inset", "border": "border.subtle", "usedFor": "versions like v2.4.1, commit hashes, IDs" }
+  },
+
+  "charts": {
+    "library": "recharts",
+    "global": {
+      "fontFamily": "sans",
+      "fontSize": 12,
+      "axisColor": "text.muted",
+      "gridColor": "rgba(255,255,255,0.05)",
+      "gridStyle": "horizontal dashed only, no vertical lines on area/line charts",
+      "axisLine": false,
+      "tickLine": false,
+      "tooltip": "components.tooltip",
+      "animationDuration": 700,
+      "legend": "bottom, dot markers 8px, caption text.secondary"
+    },
+    "series": {
+      "palette": ["#A99CFF", "#2DD4BF", "#FBBF24", "#F43F5E", "#4F8CFF", "#34D399"],
+      "line": { "strokeWidth": 2, "curve": "monotone", "dot": false, "activeDot": "r5 with 3px ring of surface.base" },
+      "area": { "fillGradients": ["gradient.areaViolet", "gradient.areaTeal", "gradient.areaRed"], "opacity": 1 },
+      "bar": { "radius": "6px top corners", "barSize": 10, "gap": 4, "hoverOpacity": 0.85, "backgroundTrack": "rgba(255,255,255,0.03)" },
+      "horizontalBar": { "height": 14, "radius": 7, "track": "rgba(255,255,255,0.05)" }
+    },
+    "dashboardCharts": [
+      { "id": "deploymentsOverTime", "type": "grouped bar", "title": "Deployments over time", "series": ["success (green)", "failed (red)", "rolled_back (amber)"], "control": "date range select (7d / 30d / 90d)", "span": "8 columns" },
+      { "id": "outcomeBreakdown", "type": "semi donut", "title": "Deployment outcomes", "span": "4 columns" },
+      { "id": "incidentsBySeverity", "type": "horizontal bars", "title": "Open incidents by severity", "colors": "severity tokens", "span": "4 columns" },
+      { "id": "mttrTrend", "type": "area line", "title": "Mean time to resolve", "unit": "hours", "series": ["violet area"], "warningBanner": "Shown when MTTR rises above the previous period", "span": "8 columns" }
+    ]
+  },
+
+  "pages": {
+    "dashboard": {
+      "header": "Greeting + subtitle, right: environment select and primary button 'New deployment'",
+      "rows": [
+        { "name": "stats", "columns": "4 x statCard (3 cols each)" },
+        { "name": "charts-1", "columns": "deploymentsOverTime (8) + outcomeBreakdown (4)" },
+        { "name": "charts-2", "columns": "mttrTrend (8) + incidentsBySeverity (4)" },
+        { "name": "attention", "columns": "Degraded / down services list (6) + Recent incidents list (6)" }
+      ],
+      "rightPanel": ["Platform health ring (percent of healthy services)", "Recent deployments (3-5 listRows)", "promoPanel: Report an incident"]
+    },
+    "services": {
+      "header": "Services + 'Add service' primary button",
+      "toolbar": "filterBar: search, environment select, status select, view toggle (cards/table)",
+      "body": "Grid of serviceCards (4 cols desktop, 2 tablet, 1 mobile) with table view alternative",
+      "form": "Modal with name, description, environment, owner/team, repoUrl, status"
+    },
+    "deployments": {
+      "header": "Deployments + 'Log deployment' primary button",
+      "toolbar": "filterBar: service, status, date range, search",
+      "body": "table with columns: Service, Version (codeChip), Environment, Status badge, Deployed by, Deployed at (mono), Notes (truncated); pagination footer"
+    },
+    "incidents": {
+      "header": "Incidents + 'Open incident' primary button",
+      "toolbar": "tabs (All / Open / Investigating / Resolved) + severity filter + search",
+      "body": "table or card list with severity badge, status badge with live dot, service, age (mono), assignee optional",
+      "detail": {
+        "layout": "back button + title + severity/status badges + statusStepper; two columns: left (8) description + timeline; right (4) service summary card, related deployment card, key facts (opened, resolved, duration in mono)"
+      }
+    }
+  },
+
+  "states": {
+    "loading": "Use skeletons matching final layout; never show a blank page or lone spinner for page loads.",
+    "empty": "Use emptyState with a clear CTA.",
+    "error": "Use errorState with retry; show field-level errors inline in forms.",
+    "success": "Toast + optimistic UI where safe.",
+    "disabled": "Opacity 0.45-0.5, no hover effects, cursor not-allowed."
+  },
+
+  "accessibility": {
+    "contrast": "Text primary on surfaces >= 12:1; secondary >= 7:1; muted only for non-essential text (>= 4.5:1 on surface.base).",
+    "focus": "Visible focus ring on all interactive elements.",
+    "keyboard": "Full keyboard support: tab order, Esc closes modals/drawers/dropdowns, Enter submits forms, arrow keys in menus.",
+    "aria": "Labels on icon-only buttons, role=status for toasts, aria-live for async updates, aria-sort on sortable headers.",
+    "motion": "Honor prefers-reduced-motion.",
+    "colorIndependence": "Status always pairs color with text label and icon."
+  },
+
+  "implementation": {
+    "css": "Generate CSS custom properties from tokens, e.g. --color-surface-base, --radius-lg, --space-4, --font-sans; Tailwind theme.extend reads these variables.",
+    "tailwind": {
+      "darkMode": "class (always applied on <html class=\"dark\">)",
+      "extend": ["colors from tokens.color", "borderRadius from tokens.radius", "boxShadow from tokens.shadow", "fontFamily from tokens.typography.fontFamily", "spacing from tokens.spacing.scale"]
+    },
+    "structure": {
+      "design.json": "repo root",
+      "client/src/styles/tokens.css": "generated from design.json",
+      "client/src/styles/globals.css": "base resets, canvas background, scrollbar, selection, focus ring",
+      "client/src/components/ui": "Button, Card, StatCard, Badge, Input, Select, Textarea, Modal, Toast, Tooltip, Table, Tabs, ProgressBar, RingGauge, Timeline, EmptyState, Skeleton",
+      "client/src/components/layout": "Sidebar, Topbar, AppShell, PageHeader, RightPanel",
+      "client/src/components/charts": "DeploymentsChart, OutcomeDonut, SeverityBars, MttrChart"
+    },
+    "libraries": ["tailwindcss", "lucide-react", "recharts", "react-hot-toast (styled via toast tokens)", "clsx"],
+    "rules": [
+      "No hardcoded hex values in components; reference tokens only.",
+      "Status/severity/environment visuals come only from tokens.color.domain.",
+      "All numbers use tabular-nums; identifiers use mono.",
+      "Build reusable UI primitives first, then pages."
+    ]
+  },
+
+  "doNot": [
+    "Do not use white or light backgrounds.",
+    "Do not use more than one accent color for chrome; use data colors only for data.",
+    "Do not use heavy drop shadows or neon glows on everything; glow is reserved for primary actions, active nav and critical states.",
+    "Do not use pure #000000 or pure #FFFFFF.",
+    "Do not mix border radii randomly; follow the radius scale.",
+    "Do not rely on color alone to communicate status."
+  ]
+}
