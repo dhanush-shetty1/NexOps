@@ -1,6 +1,6 @@
 # NexOps
 
-![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/dhanush-shetty1/NexOps/actions/workflows/ci.yml/badge.svg)
 
 ## 1. Name & Description
 **NexOps** is a MERN deployment and incident tracker for DevOps teams. It tracks microservices, deployment history, and incident lifecycles with a live operational dashboard.
