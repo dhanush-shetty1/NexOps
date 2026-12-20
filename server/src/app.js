@@ -7,6 +7,8 @@ const { sendSuccess } = require('./utils/response');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const serviceRoutes = require('./routes/serviceRoutes');
 const deploymentRoutes = require('./routes/deploymentRoutes');
+const incidentRoutes = require('./routes/incidentRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
 
@@ -36,6 +38,8 @@ app.get('/api/v1/health', (_req, res) => {
 
 app.use('/api/v1/services', serviceRoutes);
 app.use('/api/v1/deployments', deploymentRoutes);
+app.use('/api/v1/incidents', incidentRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
