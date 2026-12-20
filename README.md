@@ -142,21 +142,8 @@ npm run build
   ![NexOps server Jest integration test suite passing](docs/screenshots/test-validation-server.png)
 
 ## 8. AI Development Experience
-NexOps was built in structured slots (scaffolding & token pipeline, Express core & CRUD, incident workflow & dashboard aggregations, integration tests, React UI & charts, frontend tests, Docker/CI/docs) with strict verification after each slot (`npm run lint`, Jest + Supertest + `mongodb-memory-server`, Vitest + RTL, and `npm run build`).
-
-Key verified workflow highlights:
-- Caught and fixed a client ESLint gap by adding `eslint-plugin-react` (`react/jsx-uses-vars`) so JSX imports pass `npm run lint` with 0 errors.
-- Added a Vite dev proxy for `/api` in `client/vite.config.js` and switched `client/src/services/api.js` to `/api/v1` to eliminate cross-origin `"Failed to fetch"` errors during local dev.
-- Verified `scripts/generate-tokens.js` against `design.json` directly: corrected an initial assumption about missing `tokens` by confirming lines 37–39 throw an explicit `Error` before writing any CSS file (documented in [docs/code0-log.md](docs/code0-log.md)).
+The code was scaffolded slot by slot with Antigravity (Google's AI IDE). Code0 was used afterwards to explain, review and debug specific files, as documented in [docs/code0-log.md](docs/code0-log.md), and I independently verified each Code0 claim myself.
 
 ## 9. Code0 Tasks
-Verified local documentation is tracked in [docs/code0-log.md](docs/code0-log.md), and candidate Code0 extension tasks are listed in [docs/code0-opportunities.md](docs/code0-opportunities.md):
-
-| Task | File | Status | Notes |
-| --- | --- | --- | --- |
-| Slot 1 Token Generator | `scripts/generate-tokens.js` | Locally verified (`docs/code0-log.md`) | Path resolution, missing-`tokens` throw check, controlled `#07060D` → `#FF00AA` → `#07060D` test, skipped values verified. |
-| Incident Status Transitions | `server/src/services/incidentService.js` | Locally verified (Jest + live smoke tests) | Forward-only `open -> investigating -> resolved` enforced; `resolvedAt` and timeline notes verified. |
-| Error Handler | `server/src/middleware/errorHandler.js` | Locally verified (Jest + live smoke tests) | `400`/`404`/`409`/`500` mapping with no stack traces in production. |
-| Dashboard Summary | `server/src/services/dashboardService.js` | Locally verified (Jest + live Atlas data) | Matched seeded data (`6` services, `67%` health, `57.1%` 7d / `66.7%` 30d success rate, `2` open incidents). |
-
-_Note: External Code0 extension runs and screenshots in `docs/screenshots/` are not fabricated and should be attached after manual capture._
+- **Slot 1 — EXPLAIN (`scripts/generate-tokens.js`)**: Verified input/output path resolution, missing-`tokens` throw check (`design.json is missing a top-level "tokens" object.`), nested key conversion, skipped values, and a controlled `#07060D` → `#FF00AA` → `#07060D` regeneration test. Outcome: confirmed token generation works as designed and corrected an initial assumption about missing tokens.
+- **Slot 2 — REVIEW (`server/src/middleware/errorHandler.js`)**: Independently verified `GET /api/v1/services/not-an-id` returned `400` and `POST /api/v1/services` with duplicate name `billing-worker` returned `409`, and answered the duplicate-key quiz question (`11000` → `409`) correctly. Outcome: read-only review complete; understood error mappings and identified Zod and unknown-error handling limitations.
