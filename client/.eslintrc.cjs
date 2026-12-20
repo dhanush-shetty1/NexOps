@@ -4,6 +4,7 @@ module.exports = {
     es2022: true,
   },
   extends: ['eslint:recommended'],
+  plugins: ['react'],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
@@ -14,5 +15,6 @@ module.exports = {
   rules: {
     'no-console': 'warn',
     'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    'react/jsx-uses-vars': 'error',
   },
 };
