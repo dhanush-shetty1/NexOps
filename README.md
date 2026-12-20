@@ -108,15 +108,55 @@ npm run build
 | `GET` | `/dashboard/summary?range=7d\|30d\|90d` | Aggregated dashboard metrics and chart data |
 
 ### Known Limitations
-- **No authentication / RBAC**: Intentional documented limitation for the take-home scope.
+- **Open API (no authentication / RBAC)**: All endpoints are currently unauthenticated as a documented take-home limitation.
+- **Manual / seeded data only**: Records come from the seed script (`npm --prefix server run seed`) or manual forms; there are no live CI/CD webhooks yet.
 - **Transitive npm audit warnings**: Some pinned dev/chart dependencies (`eslint@8`, `recharts@2`) report upstream audit advisories.
-- **Client lint**: Uses ESLint 8 without `eslint-plugin-react`, so JSX-specific rules are not yet enabled.
+
+### Future Improvements
+- **Authentication & RBAC**: API key or JWT auth with role-based access control.
+- **CI/CD integration**: Pipelines automatically `POST` deployments to `/api/v1/deployments`.
+- **Alert webhooks**: Inbound webhooks from monitoring tools to automatically create incidents.
+- **Scheduled health checks**: Background probes updating service `healthy`/`degraded`/`down` status.
+- **Real-time updates**: WebSocket or SSE push for live dashboard and incident timeline refreshes.
 
 ## 7. Screenshots
-_Placeholders — add screenshots of Dashboard, Services, Deployments, Incidents, and IncidentDetail after running locally._
+> Sample data shown below is loaded with `npm --prefix server run seed`. All seeded records are fictional demo data, and the app starts empty without seeding.
+
+- **Dashboard (KPIs & top charts)**  
+  ![NexOps dashboard with KPI cards and charts](docs/screenshots/dashboard.png)
+- **Dashboard (MTTR, severity breakdown & recent activity)**  
+  ![NexOps dashboard lower section with MTTR and recent incidents](docs/screenshots/dashboard-lower.png)
+- **Services registry**  
+  ![NexOps services page showing tracked microservices](docs/screenshots/services.png)
+- **Deployments history**  
+  ![NexOps deployments table with versions and statuses](docs/screenshots/deployments.png)
+- **Incidents list**  
+  ![NexOps incidents page with status tabs and badges](docs/screenshots/incidents.png)
+- **Incident detail (status progression & timeline)**  
+  ![NexOps incident detail page with stepper and timeline](docs/screenshots/incident-detail.png)
+- **Form validation**  
+  ![NexOps inline form validation example](docs/screenshots/form-validation.png)
+- **Client test output (Vitest)**  
+  ![NexOps client Vitest test suite passing](docs/screenshots/test-validation-client.png)
+- **Server test output (Jest)**  
+  ![NexOps server Jest integration test suite passing](docs/screenshots/test-validation-server.png)
 
 ## 8. AI Development Experience
-TO BE FILLED BY DHANUSH WITH REAL CODE0 ENTRIES
+NexOps was built in structured slots (scaffolding & token pipeline, Express core & CRUD, incident workflow & dashboard aggregations, integration tests, React UI & charts, frontend tests, Docker/CI/docs) with strict verification after each slot (`npm run lint`, Jest + Supertest + `mongodb-memory-server`, Vitest + RTL, and `npm run build`).
+
+Key verified workflow highlights:
+- Caught and fixed a client ESLint gap by adding `eslint-plugin-react` (`react/jsx-uses-vars`) so JSX imports pass `npm run lint` with 0 errors.
+- Added a Vite dev proxy for `/api` in `client/vite.config.js` and switched `client/src/services/api.js` to `/api/v1` to eliminate cross-origin `"Failed to fetch"` errors during local dev.
+- Verified `scripts/generate-tokens.js` against `design.json` directly: corrected an initial assumption about missing `tokens` by confirming lines 37–39 throw an explicit `Error` before writing any CSS file (documented in [docs/code0-log.md](docs/code0-log.md)).
 
 ## 9. Code0 Tasks
-TO BE FILLED BY DHANUSH WITH REAL CODE0 ENTRIES
+Verified local documentation is tracked in [docs/code0-log.md](docs/code0-log.md), and candidate Code0 extension tasks are listed in [docs/code0-opportunities.md](docs/code0-opportunities.md):
+
+| Task | File | Status | Notes |
+| --- | --- | --- | --- |
+| Slot 1 Token Generator | `scripts/generate-tokens.js` | Locally verified (`docs/code0-log.md`) | Path resolution, missing-`tokens` throw check, controlled `#07060D` → `#FF00AA` → `#07060D` test, skipped values verified. |
+| Incident Status Transitions | `server/src/services/incidentService.js` | Locally verified (Jest + live smoke tests) | Forward-only `open -> investigating -> resolved` enforced; `resolvedAt` and timeline notes verified. |
+| Error Handler | `server/src/middleware/errorHandler.js` | Locally verified (Jest + live smoke tests) | `400`/`404`/`409`/`500` mapping with no stack traces in production. |
+| Dashboard Summary | `server/src/services/dashboardService.js` | Locally verified (Jest + live Atlas data) | Matched seeded data (`6` services, `67%` health, `57.1%` 7d / `66.7%` 30d success rate, `2` open incidents). |
+
+_Note: External Code0 extension runs and screenshots in `docs/screenshots/` are not fabricated and should be attached after manual capture._
