@@ -71,3 +71,12 @@ Select-String -Path "client\src\styles\tokens.css" -Pattern "color-background-ca
 **Final outcome:** I understand the documented error mappings and the identified Zod and unknown-error handling limitations. The review was read-only; no handler fixes were made.
 
 **Quiz:** I answered the duplicate-key question (11000 maps to 409) correctly.
+
+---
+
+### Slot 3 - DEBUG
+**Task:** Try to break the status transitions and timeline notes in server/src/services/incidentService.js
+**Prompt summary:** Asked Code0 to try odd inputs (skipping a step, repeating a status, reopening, unknown status, empty or long notes, resolving twice), without editing files, then quiz me with 2 questions.
+**How Code0 helped:** Code0 reviewed the transition and note logic read-only. In its second quiz question it explained that a direct service call with an empty or over-1,000-character note is still stopped by the model, whose required, trim and maxlength: 1000 rules protect notes even when the HTTP validator is bypassed. I answered that question correctly. Code0 then listed what to verify myself: direct calls with status '' and null; skipped, repeated and reopened transitions; and empty, whitespace-only, 1,000-character and 1,001-character notes.
+**What I independently verified:** I followed Code0's verify list by having Antigravity run a read-only edge-case check against my running local server using a temporary incident (created and deleted afterwards). Results: skip open -> resolved returned 409; repeating the same status returned 200 as a no-op (timeline unchanged); reopening a resolved incident returned 409; an unknown status value returned 400; an empty note returned 400; a 5000-character note returned 400; resolving twice returned 200 with resolvedAt and the timeline unchanged. These results come from Antigravity's run, not from Code0. I did not re-run them myself, and I did not test direct service calls with status '' or null, or the exact 1,000 and 1,001-character note boundaries.
+**Final outcome:** Read-only session; no code was changed and no bug was found. I understand the forward-only transition rule (open -> investigating -> resolved), that repeating a status or resolving twice is a harmless no-op, and that notes are protected at two layers (the HTTP validator and the model). Untested edge cases are listed above.
